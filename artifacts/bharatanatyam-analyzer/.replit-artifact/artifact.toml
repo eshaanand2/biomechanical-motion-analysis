@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Bharatanatyam Biomechanical Analyzer"
+version = "1.0.0"
+id = "artifacts/bharatanatyam-analyzer"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 20660
+
+[services.development]
+run = "pnpm --filter @workspace/bharatanatyam-analyzer run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/bharatanatyam-analyzer", "run", "build" ]
+publicDir = "artifacts/bharatanatyam-analyzer/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "20660"
+BASE_PATH = "/"
