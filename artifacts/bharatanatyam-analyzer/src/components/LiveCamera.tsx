@@ -72,7 +72,7 @@ function drawSkeleton(
 }
 
 interface LiveCameraProps {
-  onReport: (report: BiomechanicalReport, vw: number, vh: number) => void;
+  onReport: (report: BiomechanicalReport, vw: number, vh: number, videoUrl: string) => void;
   onError: (msg: string) => void;
 }
 
@@ -93,6 +93,8 @@ export function LiveCamera({ onReport, onError }: LiveCameraProps) {
   const recordedFramesRef = useRef<FrameResult[]>([]);
   const isRecordingRef = useRef(false);
   const videoDimsRef = useRef({ w: 640, h: 360 });
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const videoChunksRef = useRef<Blob[]>([]);
 
   const [camState, setCamState] = useState<CamState>("requesting");
   const [camError, setCamError] = useState("");
@@ -187,26 +189,52 @@ export function LiveCamera({ onReport, onError }: LiveCameraProps) {
 
   const handleStartRecording = () => {
     recordedFramesRef.current = [];
+    videoChunksRef.current = [];
     recordingStartRef.current = performance.now();
     isRecordingRef.current = true;
     setRecordingTime(0);
     setCamState("recording");
+
+    const stream = streamRef.current;
+    if (stream) {
+      const mimeType = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm", "video/mp4"]
+        .find((m) => MediaRecorder.isTypeSupported(m)) ?? "";
+      const mr = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+      mr.ondataavailable = (e) => { if (e.data.size > 0) videoChunksRef.current.push(e.data); };
+      mr.start(100);
+      mediaRecorderRef.current = mr;
+    }
   };
 
   const handleStopRecording = () => {
     isRecordingRef.current = false;
     stop();
     cancelAnimationFrame(rAFRef.current);
-    streamRef.current?.getTracks().forEach((t) => t.stop());
-    setCamState("done");
 
     const frames = recordedFramesRef.current;
-    if (frames.length < 5) {
-      onError("Not enough pose data collected. Please dance for at least 2–3 seconds before stopping.");
-      return;
+    const dims = videoDimsRef.current;
+
+    const finish = (videoUrl: string) => {
+      streamRef.current?.getTracks().forEach((t) => t.stop());
+      setCamState("done");
+      if (frames.length < 5) {
+        onError("Not enough pose data collected. Please dance for at least 2–3 seconds before stopping.");
+        return;
+      }
+      const report = buildReport(frames, 10);
+      onReport(report, dims.w, dims.h, videoUrl);
+    };
+
+    const mr = mediaRecorderRef.current;
+    if (mr && mr.state !== "inactive") {
+      mr.onstop = () => {
+        const blob = new Blob(videoChunksRef.current, { type: mr.mimeType || "video/webm" });
+        finish(URL.createObjectURL(blob));
+      };
+      mr.stop();
+    } else {
+      finish("");
     }
-    const report = buildReport(frames, 10);
-    onReport(report, videoDimsRef.current.w, videoDimsRef.current.h);
   };
 
   if (camState === "error") {

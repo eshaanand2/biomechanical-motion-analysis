@@ -47,6 +47,8 @@ export function Analyzer() {
     setCurrentFrame(null);
     setScrubTime(0);
     setIsPlaying(false);
+    const vid = videoElRef.current;
+    if (vid && vid.src.startsWith("blob:")) URL.revokeObjectURL(vid.src);
     videoElRef.current = null;
   }, [abort]);
 
@@ -121,7 +123,7 @@ export function Analyzer() {
     };
   }, [isPlaying, report]);
 
-  const handleLiveReport = useCallback((r: BiomechanicalReport, vw: number, vh: number) => {
+  const handleLiveReport = useCallback((r: BiomechanicalReport, vw: number, vh: number, videoUrl: string) => {
     setReport(r);
     setStatus({ stage: "done", report: r });
     setActiveTab("overlay");
@@ -129,6 +131,15 @@ export function Analyzer() {
     const maxW = Math.max(260, Math.min(520, Math.round(window.innerWidth * 0.37)));
     const scale = Math.min(1, maxW / vw, maxH / vh);
     setCanvasDims({ width: Math.round(vw * scale), height: Math.round(vh * scale) });
+
+    if (videoUrl) {
+      const vid = document.createElement("video");
+      vid.src = videoUrl;
+      vid.muted = true;
+      vid.playsInline = true;
+      vid.preload = "auto";
+      videoElRef.current = vid;
+    }
   }, []);
 
   const handleLiveError = useCallback((msg: string) => {
@@ -361,10 +372,7 @@ export function Analyzer() {
               <div className="flex flex-col lg:flex-row gap-4 items-start">
                 {/* Left: video canvas + scrub controls */}
                 <div className="shrink-0 flex flex-col gap-3" ref={canvasContainerRef}>
-                  <div
-                    className="rounded-xl overflow-hidden border border-border w-fit"
-                    style={inputMode === "live" ? { backgroundColor: "hsl(222 52% 12%)" } : undefined}
-                  >
+                  <div className="rounded-xl overflow-hidden border border-border w-fit">
                     <SkeletonCanvas
                       frame={currentFrame ?? report.frames[0] ?? null}
                       videoEl={videoElRef.current}
@@ -375,14 +383,12 @@ export function Analyzer() {
                     />
                   </div>
                   <div className="flex items-center gap-3">
-                    {inputMode === "upload" && (
-                      <button
-                        onClick={() => setIsPlaying((p) => !p)}
-                        className="p-2 rounded-lg bg-secondary border border-border hover:bg-muted transition-colors"
-                      >
-                        {isPlaying ? <Pause className="w-4 h-4 text-foreground" /> : <Play className="w-4 h-4 text-foreground" />}
-                      </button>
-                    )}
+                    <button
+                      onClick={() => setIsPlaying((p) => !p)}
+                      className="p-2 rounded-lg bg-secondary border border-border hover:bg-muted transition-colors"
+                    >
+                      {isPlaying ? <Pause className="w-4 h-4 text-foreground" /> : <Play className="w-4 h-4 text-foreground" />}
+                    </button>
                     <input
                       type="range"
                       min={0}
@@ -391,7 +397,7 @@ export function Analyzer() {
                       value={scrubTime}
                       onChange={(e) => { setIsPlaying(false); handleScrub(parseFloat(e.target.value)); }}
                       className="flex-1 accent-primary"
-                      style={{ width: inputMode === "upload" ? canvasDims.width - 80 : canvasDims.width - 50 }}
+                      style={{ width: canvasDims.width - 80 }}
                     />
                     <span className="font-mono text-xs text-muted-foreground w-12 text-right">{scrubTime.toFixed(2)}s</span>
                   </div>
