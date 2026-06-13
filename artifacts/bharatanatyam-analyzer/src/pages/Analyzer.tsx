@@ -344,12 +344,8 @@ export function Analyzer() {
             {activeTab === "overlay" && inputMode === "upload" && (
               <div className="flex flex-col lg:flex-row gap-4 items-start">
                 {/* Left: video canvas + scrub controls */}
-                <div className="flex-1 min-w-0 flex flex-col gap-3">
-                  <div
-                    ref={canvasContainerRef}
-                    className="rounded-xl overflow-hidden bg-card border border-border w-full"
-                    style={{ minHeight: canvasDims.height }}
-                  >
+                <div className="flex-1 min-w-0 flex flex-col gap-3" ref={canvasContainerRef}>
+                  <div className="rounded-xl overflow-hidden border border-border w-fit">
                     <SkeletonCanvas
                       frame={currentFrame ?? report.frames[0] ?? null}
                       videoEl={videoElRef.current}
