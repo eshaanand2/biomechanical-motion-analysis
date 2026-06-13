@@ -130,10 +130,6 @@ export function Analyzer() {
             <div className="p-1.5 rounded-lg bg-primary/15">
               <Activity className="w-4 h-4 text-primary" />
             </div>
-            <div>
-              <h1 className="text-sm font-normal text-foreground leading-tight">Bharatanatyam Analyzer</h1>
-              <p className="text-xs text-muted-foreground leading-tight">Biomechanical Risk Assessment</p>
-            </div>
           </div>
           {(isDone || inputMode !== null) && (
             <button
