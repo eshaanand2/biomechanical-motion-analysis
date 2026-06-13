@@ -100,19 +100,6 @@ export function VideoUpload({ onVideoReady }: VideoUploadProps) {
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-2 justify-center">
-        {["Aramandi", "Nataraja", "Bharatamuni", "Alaripu"].map((pose) => (
-          <span
-            key={pose}
-            className="px-2.5 py-1 text-xs rounded-full bg-muted text-muted-foreground border border-border"
-          >
-            {pose}
-          </span>
-        ))}
-        <span className="px-2.5 py-1 text-xs rounded-full bg-muted text-muted-foreground border border-border">
-          + more
-        </span>
-      </div>
     </div>
   );
 }
