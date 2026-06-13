@@ -42,6 +42,11 @@ export interface FrameResult {
 
 export type RiskLevel = "safe" | "warning" | "danger";
 
+export interface RiskEvent {
+  timeSeconds: number;
+  angle: number;
+}
+
 export interface MetricSummary {
   key: string;
   label: string;
@@ -54,6 +59,7 @@ export interface MetricSummary {
   warningMax: number;
   risk: RiskLevel;
   unit: string;
+  riskEvents: RiskEvent[];
 }
 
 export interface BiomechanicalReport {

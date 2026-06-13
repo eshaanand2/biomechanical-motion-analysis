@@ -93,7 +93,7 @@ export function VideoUpload({ onVideoReady }: VideoUploadProps) {
             <div>
               <p className="font-semibold text-foreground">Drop a video here</p>
               <p className="text-sm text-muted-foreground mt-1">
-                or click to browse — MP4, MOV, WebM (5–15 seconds recommended)
+                or click to browse — MP4, MOV, WebM
               </p>
             </div>
           )}

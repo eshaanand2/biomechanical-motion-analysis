@@ -342,7 +342,16 @@ export function Analyzer() {
               </div>
             )}
 
-            {activeTab === "report" && <ReportCard report={report} />}
+            {activeTab === "report" && (
+              <ReportCard
+                report={report}
+                onSeekTo={(t) => {
+                  setIsPlaying(false);
+                  handleScrub(t);
+                  setActiveTab("overlay");
+                }}
+              />
+            )}
           </div>
         )}
       </main>

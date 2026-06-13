@@ -4,6 +4,7 @@ import { CheckCircle, AlertTriangle, XCircle, Download, Printer } from "lucide-r
 
 interface ReportCardProps {
   report: BiomechanicalReport;
+  onSeekTo?: (t: number) => void;
 }
 
 function RiskBadge({ risk }: { risk: MetricSummary["risk"] }) {
@@ -62,7 +63,7 @@ function MetricBar({ metric }: { metric: MetricSummary }) {
   );
 }
 
-function MetricCard({ metric }: { metric: MetricSummary }) {
+function MetricCard({ metric, onSeekTo }: { metric: MetricSummary; onSeekTo?: (t: number) => void }) {
   const overBy = Math.max(0, metric.max - metric.safeMax);
 
   return (
@@ -124,6 +125,36 @@ function MetricCard({ metric }: { metric: MetricSummary }) {
           <div>peak at <span className="font-mono text-foreground">{metric.peakFrame}s</span></div>
         </div>
       </div>
+
+      {metric.riskEvents.length > 0 && (
+        <div className="mt-3 pt-3 border-t border-current/10">
+          <p className="text-xs text-muted-foreground mb-2">
+            {metric.riskEvents.length} risky moment{metric.riskEvents.length > 1 ? "s" : ""} detected
+            {onSeekTo ? " — click to jump" : ""}:
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {metric.riskEvents.map((ev) => (
+              <button
+                key={ev.timeSeconds}
+                onClick={() => onSeekTo?.(ev.timeSeconds)}
+                className={`
+                  inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono text-xs font-medium transition-colors
+                  ${
+                    metric.risk === "danger"
+                      ? "bg-red-500/12 text-red-400 border border-red-500/20 hover:bg-red-500/20"
+                      : "bg-amber-500/12 text-amber-400 border border-amber-500/20 hover:bg-amber-500/20"
+                  }
+                  ${onSeekTo ? "cursor-pointer" : "cursor-default"}
+                `}
+              >
+                {ev.timeSeconds}s
+                <span className="opacity-60">·</span>
+                <span>{ev.angle}{metric.unit}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -134,7 +165,7 @@ function overallRisk(metrics: MetricSummary[]): "safe" | "warning" | "danger" {
   return "safe";
 }
 
-export function ReportCard({ report }: ReportCardProps) {
+export function ReportCard({ report, onSeekTo }: ReportCardProps) {
   const reportRef = useRef<HTMLDivElement>(null);
 
   const handlePrint = () => {
@@ -263,7 +294,7 @@ export function ReportCard({ report }: ReportCardProps) {
 
       <div className="space-y-3">
         {report.metrics.map((metric) => (
-          <MetricCard key={metric.key} metric={metric} />
+          <MetricCard key={metric.key} metric={metric} onSeekTo={onSeekTo} />
         ))}
       </div>
 

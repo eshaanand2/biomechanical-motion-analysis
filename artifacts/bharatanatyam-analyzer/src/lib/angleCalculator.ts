@@ -1,4 +1,4 @@
-import type { Landmark, JointAngles, FrameResult, MetricSummary, BiomechanicalReport } from "./poseTypes";
+import type { Landmark, JointAngles, FrameResult, MetricSummary, BiomechanicalReport, RiskEvent } from "./poseTypes";
 import { PoseLandmarkIndex } from "./poseTypes";
 
 interface Point2D {
@@ -111,6 +111,32 @@ export function buildReport(frames: FrameResult[], videoFps: number): Biomechani
   const hta = frames.map((f) => f.angles.hipToAnkleDeviation);
   const st = frames.map((f) => f.angles.spineTilt);
 
+  function clusterRiskEvents(values: number[], safeMax: number, gapSeconds = 1.5): RiskEvent[] {
+    const riskFrames = frames
+      .map((f, i) => ({ time: f.timeSeconds, angle: values[i] }))
+      .filter((f) => f.angle > safeMax);
+
+    if (riskFrames.length === 0) return [];
+
+    const clusters: Array<typeof riskFrames> = [];
+    let current = [riskFrames[0]];
+
+    for (let i = 1; i < riskFrames.length; i++) {
+      if (riskFrames[i].time - riskFrames[i - 1].time <= gapSeconds) {
+        current.push(riskFrames[i]);
+      } else {
+        clusters.push(current);
+        current = [riskFrames[i]];
+      }
+    }
+    clusters.push(current);
+
+    return clusters.map((cluster) => {
+      const peak = cluster.reduce((best, f) => (f.angle > best.angle ? f : best));
+      return { timeSeconds: +peak.time.toFixed(2), angle: +peak.angle.toFixed(1) };
+    });
+  }
+
   function makeMetric(
     key: string,
     label: string,
@@ -130,6 +156,8 @@ export function buildReport(frames: FrameResult[], videoFps: number): Biomechani
     if (maxVal > warningMax) risk = "danger";
     else if (maxVal > safeMax) risk = "warning";
 
+    const riskEvents = clusterRiskEvents(values, safeMax);
+
     return {
       key,
       label,
@@ -142,6 +170,7 @@ export function buildReport(frames: FrameResult[], videoFps: number): Biomechani
       warningMax,
       risk,
       unit,
+      riskEvents,
     };
   }
 
