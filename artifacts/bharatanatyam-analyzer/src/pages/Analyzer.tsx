@@ -59,8 +59,9 @@ export function Analyzer() {
     videoEl.onloadeddata = () => {
       const vw = videoEl.videoWidth || 640;
       const vh = videoEl.videoHeight || 360;
-      const maxW = canvasContainerRef.current?.clientWidth ?? 640;
-      const scale = Math.min(1, maxW / vw);
+      const maxW = (canvasContainerRef.current?.clientWidth ?? 800) * 0.55;
+      const maxH = Math.round(window.innerHeight * 0.52);
+      const scale = Math.min(1, maxW / vw, maxH / vh);
       setCanvasDims({ width: Math.round(vw * scale), height: Math.round(vh * scale) });
     };
   }, []);
@@ -344,7 +345,7 @@ export function Analyzer() {
             {activeTab === "overlay" && inputMode === "upload" && (
               <div className="flex flex-col lg:flex-row gap-4 items-start">
                 {/* Left: video canvas + scrub controls */}
-                <div className="flex-1 min-w-0 flex flex-col gap-3" ref={canvasContainerRef}>
+                <div className="shrink-0 flex flex-col gap-3" ref={canvasContainerRef}>
                   <div className="rounded-xl overflow-hidden border border-border w-fit">
                     <SkeletonCanvas
                       frame={currentFrame ?? report.frames[0] ?? null}
@@ -369,35 +370,38 @@ export function Analyzer() {
                       value={scrubTime}
                       onChange={(e) => { setIsPlaying(false); handleScrub(parseFloat(e.target.value)); }}
                       className="flex-1 accent-primary"
+                      style={{ width: canvasDims.width - 80 }}
                     />
                     <span className="font-mono text-xs text-muted-foreground w-12 text-right">{scrubTime.toFixed(2)}s</span>
                   </div>
                 </div>
 
-                {/* Right: live per-frame metric cards */}
+                {/* Right: live per-frame metric cards — 2×2 grid filling remaining space */}
                 {currentFrame && (
-                  <div className="lg:w-52 w-full flex flex-col gap-2 shrink-0">
-                    <p className="text-xs uppercase tracking-widest text-muted-foreground font-sans mb-1">Live Metrics</p>
-                    {[
-                      { label: "L. Knee Valgus", val: currentFrame.angles.leftKneeValgus, thresh: 10 },
-                      { label: "R. Knee Valgus", val: currentFrame.angles.rightKneeValgus, thresh: 10 },
-                      { label: "Hip–Ankle Dev.", val: currentFrame.angles.hipToAnkleDeviation, thresh: 15 },
-                      { label: "Spine Tilt", val: currentFrame.angles.spineTilt, thresh: 10 },
-                    ].map((m) => (
-                      <div
-                        key={m.label}
-                        className={`px-4 py-3 rounded-xl border flex items-center justify-between gap-3 ${
-                          m.val > m.thresh * 1.8 ? "bg-red-500/8 border-red-500/20"
-                            : m.val > m.thresh ? "bg-amber-500/8 border-amber-500/20"
-                            : "bg-emerald-500/8 border-emerald-500/20"
-                        }`}
-                      >
-                        <p className="text-sm text-muted-foreground leading-tight">{m.label}</p>
-                        <p className={`font-mono font-bold text-xl tabular-nums shrink-0 ${
-                          m.val > m.thresh * 1.8 ? "text-red-400" : m.val > m.thresh ? "text-amber-400" : "text-emerald-400"
-                        }`}>{m.val}°</p>
-                      </div>
-                    ))}
+                  <div className="flex-1 min-w-0 flex flex-col gap-2">
+                    <p className="text-xs uppercase tracking-widest text-muted-foreground font-sans">Live Metrics</p>
+                    <div className="grid grid-cols-2 gap-3 flex-1">
+                      {[
+                        { label: "L. Knee Valgus", val: currentFrame.angles.leftKneeValgus, thresh: 10 },
+                        { label: "R. Knee Valgus", val: currentFrame.angles.rightKneeValgus, thresh: 10 },
+                        { label: "Hip–Ankle Dev.", val: currentFrame.angles.hipToAnkleDeviation, thresh: 15 },
+                        { label: "Spine Tilt", val: currentFrame.angles.spineTilt, thresh: 10 },
+                      ].map((m) => (
+                        <div
+                          key={m.label}
+                          className={`rounded-xl border flex flex-col items-center justify-center gap-1 p-4 text-center ${
+                            m.val > m.thresh * 1.8 ? "bg-red-500/8 border-red-500/20"
+                              : m.val > m.thresh ? "bg-amber-500/8 border-amber-500/20"
+                              : "bg-emerald-500/8 border-emerald-500/20"
+                          }`}
+                        >
+                          <p className="text-sm text-muted-foreground leading-tight">{m.label}</p>
+                          <p className={`font-mono font-bold text-3xl tabular-nums ${
+                            m.val > m.thresh * 1.8 ? "text-red-400" : m.val > m.thresh ? "text-amber-400" : "text-emerald-400"
+                          }`}>{m.val}°</p>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>
