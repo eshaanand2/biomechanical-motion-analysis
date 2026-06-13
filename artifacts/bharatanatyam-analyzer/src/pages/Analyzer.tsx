@@ -170,8 +170,7 @@ export function Analyzer() {
                 Upload a Dance Video
               </h2>
               <p className="text-muted-foreground">
-                MediaPipe Pose runs entirely in your browser — no data is uploaded to any server.
-                Works best with a 5–15 second clip shot from the front or side.
+                Program runs entirely in your browser — no data is uploaded to any server. Works best with a clip shot from the front or side.
               </p>
             </div>
 
