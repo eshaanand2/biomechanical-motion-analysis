@@ -178,7 +178,7 @@ export function buildReport(frames: FrameResult[], videoFps: number): Biomechani
     makeMetric(
       "leftKneeValgus",
       "Left Knee Valgus",
-      "Medial collapse of the left knee during deep plie (aramandi). Measures deviation from the hip-knee-ankle alignment in the frontal plane.",
+      "How far your left knee caves inward when bending deep. A straight knee tracks over your toes; too much inward drift puts stress on the knee joint.",
       lkv,
       10,
       18
@@ -186,7 +186,7 @@ export function buildReport(frames: FrameResult[], videoFps: number): Biomechani
     makeMetric(
       "rightKneeValgus",
       "Right Knee Valgus",
-      "Medial collapse of the right knee during deep plie (aramandi). Measures deviation from the hip-knee-ankle alignment in the frontal plane.",
+      "How far your right knee caves inward when bending deep. A straight knee tracks over your toes; too much inward drift puts stress on the knee joint.",
       rkv,
       10,
       18
@@ -194,7 +194,7 @@ export function buildReport(frames: FrameResult[], videoFps: number): Biomechani
     makeMetric(
       "hipToAnkleDeviation",
       "Hip–Ankle Load Vector",
-      "Lateral deviation of the mechanical load axis from vertical. High values indicate uneven weight distribution between feet.",
+      "How evenly your weight is distributed between both feet. A large lean means one side is bearing most of the load, which can strain the hips and ankles over time.",
       hta,
       15,
       25
@@ -202,7 +202,7 @@ export function buildReport(frames: FrameResult[], videoFps: number): Biomechani
     makeMetric(
       "spineTilt",
       "Spine Lateral Tilt",
-      "Lateral inclination of the spine from vertical (shoulder-to-hip midpoint line). Large tilts increase compressive forces on the lumbar spine.",
+      "How much your upper body tilts sideways during movement. A small tilt is natural in dance, but a large one can compress the lower back and throw off balance.",
       st,
       10,
       18
