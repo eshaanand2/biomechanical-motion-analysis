@@ -5,7 +5,7 @@ import { ReportCard } from "../components/ReportCard";
 import { LiveCamera } from "../components/LiveCamera";
 import { usePoseEstimation } from "../hooks/usePoseEstimation";
 import type { ProcessingStatus, BiomechanicalReport, FrameResult } from "../lib/poseTypes";
-import { Activity, ChevronLeft, Play, Pause, Upload, Camera } from "lucide-react";
+import { Activity, ChevronLeft, Play, Pause, Upload, Camera, Scan, FileBarChart2 } from "lucide-react";
 
 const SAFE_THRESHOLDS = { kneeValgus: 10, hipAnkle: 15, spine: 10 };
 
@@ -186,6 +186,47 @@ export function Analyzer() {
                   </p>
                 </div>
               </button>
+            </div>
+
+            {/* How it works */}
+            <div className="w-full max-w-2xl mt-4">
+              <p className="text-center text-xs uppercase tracking-widest text-muted-foreground mb-6 font-sans">How it works</p>
+              <div className="relative flex items-start justify-between gap-2">
+                {/* connecting line */}
+                <div className="absolute top-6 left-[calc(16.67%)] right-[calc(16.67%)] h-px border-t-2 border-dashed border-border" />
+
+                {[
+                  {
+                    icon: <Upload className="w-5 h-5" />,
+                    step: "1",
+                    label: "Choose input",
+                    desc: "Upload a recording or open your webcam",
+                  },
+                  {
+                    icon: <Scan className="w-5 h-5" />,
+                    step: "2",
+                    label: "Pose analysis",
+                    desc: "MediaPipe traces 33 joint landmarks per frame",
+                  },
+                  {
+                    icon: <FileBarChart2 className="w-5 h-5" />,
+                    step: "3",
+                    label: "Risk report",
+                    desc: "Review angles, risk flags, and timestamps",
+                  },
+                ].map(({ icon, step, label, desc }) => (
+                  <div key={step} className="relative flex flex-col items-center gap-3 flex-1 px-2 text-center z-10">
+                    <div className="w-12 h-12 rounded-full bg-card border-2 border-border flex items-center justify-center text-primary shadow-sm">
+                      {icon}
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-sans uppercase tracking-wider text-muted-foreground mb-0.5">Step {step}</p>
+                      <p className="font-semibold text-foreground text-sm">{label}</p>
+                      <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         )}

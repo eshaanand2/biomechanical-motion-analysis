@@ -162,28 +162,26 @@
   }
 }
 
-/* Header uses dark navy */
+/* Header uses warm tan */
 .site-header {
-  background-color: hsl(var(--navy));
-  border-bottom-color: hsl(var(--navy-border));
-  color: hsl(36 40% 94%);
+  background-color: hsl(28 30% 52%);
+  border-bottom-color: hsl(28 30% 44%);
+  color: hsl(36 40% 96%);
 }
 .site-header .text-foreground {
-  color: hsl(36 40% 94%);
+  color: hsl(36 40% 96%);
 }
 .site-header .text-muted-foreground {
-  color: hsl(36 30% 68%);
+  color: hsl(36 30% 88%);
 }
 .site-header .text-primary {
-  color: hsl(40 70% 60%);
+  color: hsl(40 80% 72%);
 }
 .site-header .bg-primary\/15 {
-  background-color: hsl(40 70% 55% / 0.2);
+  background-color: hsl(28 30% 40% / 0.35);
 }
-
-/* Progress bar in dark sections */
 .site-header .hover\:text-foreground:hover {
-  color: hsl(36 40% 98%);
+  color: hsl(36 40% 100%);
 }
 
 @layer utilities {
