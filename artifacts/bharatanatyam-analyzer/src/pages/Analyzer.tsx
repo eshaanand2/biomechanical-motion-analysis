@@ -148,25 +148,25 @@ export function Analyzer() {
 
         {/* Mode selection */}
         {inputMode === null && !isDone && (
-          <div className="flex flex-col items-center gap-12 min-h-[calc(100vh-120px)] justify-center pb-12">
-            <div className="text-center max-w-2xl">
-              <h2 className="text-6xl font-normal text-foreground mb-4">Choose Input Mode</h2>
-              <p className="text-muted-foreground text-lg">
+          <div className="flex flex-col items-center gap-8">
+            <div className="text-center max-w-xl">
+              <h2 className="text-5xl font-normal text-foreground mb-3">Choose Input Mode</h2>
+              <p className="text-muted-foreground">
                 Program runs entirely in your browser — no data is uploaded to any server.
                 Works best with a view of the full body from the front or side.
               </p>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 w-full max-w-3xl">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-xl">
               <button
                 onClick={() => setInputMode("upload")}
-                className="group flex flex-col items-center gap-6 p-10 rounded-2xl border-2 border-border hover:border-primary/50 bg-card hover:bg-muted/40 transition-all text-left"
+                className="group flex flex-col items-center gap-4 p-8 rounded-2xl border-2 border-border hover:border-primary/50 bg-card hover:bg-muted/40 transition-all text-left"
               >
-                <div className="p-5 rounded-2xl bg-muted group-hover:bg-primary/10 transition-colors">
-                  <Upload className="w-9 h-9 text-muted-foreground group-hover:text-primary transition-colors" />
+                <div className="p-4 rounded-xl bg-muted group-hover:bg-primary/10 transition-colors">
+                  <Upload className="w-7 h-7 text-muted-foreground group-hover:text-primary transition-colors" />
                 </div>
                 <div>
-                  <p className="font-semibold text-foreground text-center text-lg">Upload Recording</p>
-                  <p className="text-sm text-muted-foreground mt-2 text-center leading-relaxed">
+                  <p className="font-semibold text-foreground text-center">Upload Recording</p>
+                  <p className="text-sm text-muted-foreground mt-1 text-center">
                     Analyze a pre-recorded video at your own pace
                   </p>
                 </div>
@@ -174,14 +174,14 @@ export function Analyzer() {
 
               <button
                 onClick={() => setInputMode("live")}
-                className="group flex flex-col items-center gap-6 p-10 rounded-2xl border-2 border-border hover:border-primary/50 bg-card hover:bg-muted/40 transition-all text-left"
+                className="group flex flex-col items-center gap-4 p-8 rounded-2xl border-2 border-border hover:border-primary/50 bg-card hover:bg-muted/40 transition-all text-left"
               >
-                <div className="p-5 rounded-2xl bg-muted group-hover:bg-primary/10 transition-colors">
-                  <Camera className="w-9 h-9 text-muted-foreground group-hover:text-primary transition-colors" />
+                <div className="p-4 rounded-xl bg-muted group-hover:bg-primary/10 transition-colors">
+                  <Camera className="w-7 h-7 text-muted-foreground group-hover:text-primary transition-colors" />
                 </div>
                 <div>
-                  <p className="font-semibold text-foreground text-center text-lg">Live Camera</p>
-                  <p className="text-sm text-muted-foreground mt-2 text-center leading-relaxed">
+                  <p className="font-semibold text-foreground text-center">Live Camera</p>
+                  <p className="text-sm text-muted-foreground mt-1 text-center">
                     Use your webcam to analyze movement in real time
                   </p>
                 </div>
@@ -189,11 +189,11 @@ export function Analyzer() {
             </div>
 
             {/* How it works */}
-            <div className="w-full max-w-4xl mt-2">
-              <p className="text-center text-xs uppercase tracking-widest text-muted-foreground mb-8 font-sans">How it works</p>
-              <div className="relative flex items-start justify-between gap-4">
+            <div className="w-full max-w-2xl mt-4">
+              <p className="text-center text-xs uppercase tracking-widest text-muted-foreground mb-6 font-sans">How it works</p>
+              <div className="relative flex items-start justify-between gap-2">
                 {/* connecting line */}
-                <div className="absolute top-7 left-[calc(16.67%)] right-[calc(16.67%)] h-px border-t-2 border-dashed border-border" />
+                <div className="absolute top-6 left-[calc(16.67%)] right-[calc(16.67%)] h-px border-t-2 border-dashed border-border" />
 
                 {[
                   {
@@ -215,14 +215,14 @@ export function Analyzer() {
                     desc: "Review angles, risk flags, and timestamps",
                   },
                 ].map(({ icon, step, label, desc }) => (
-                  <div key={step} className="relative flex flex-col items-center gap-4 flex-1 px-4 text-center z-10">
-                    <div className="w-16 h-16 rounded-full bg-card border-2 border-border flex items-center justify-center text-primary shadow-sm">
+                  <div key={step} className="relative flex flex-col items-center gap-3 flex-1 px-2 text-center z-10">
+                    <div className="w-12 h-12 rounded-full bg-card border-2 border-border flex items-center justify-center text-primary shadow-sm">
                       {icon}
                     </div>
                     <div>
-                      <p className="text-[11px] font-sans uppercase tracking-wider text-muted-foreground mb-1">Step {step}</p>
-                      <p className="font-semibold text-foreground text-base">{label}</p>
-                      <p className="text-sm text-muted-foreground mt-1.5 leading-relaxed">{desc}</p>
+                      <p className="text-[10px] font-sans uppercase tracking-wider text-muted-foreground mb-0.5">Step {step}</p>
+                      <p className="font-semibold text-foreground text-sm">{label}</p>
+                      <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{desc}</p>
                     </div>
                   </div>
                 ))}
@@ -342,21 +342,22 @@ export function Analyzer() {
 
             {/* Skeleton overlay (upload mode only) */}
             {activeTab === "overlay" && inputMode === "upload" && (
-              <div className="flex flex-col gap-4">
-                <div
-                  ref={canvasContainerRef}
-                  className="rounded-xl overflow-hidden bg-card border border-border"
-                  style={{ minHeight: canvasDims.height }}
-                >
-                  <SkeletonCanvas
-                    frame={currentFrame ?? report.frames[0] ?? null}
-                    videoEl={videoElRef.current}
-                    width={canvasDims.width}
-                    height={canvasDims.height}
-                    safeThresholds={SAFE_THRESHOLDS}
-                  />
-                </div>
-                <div className="flex flex-col gap-3">
+              <div className="flex flex-col lg:flex-row gap-4 items-start">
+                {/* Left: video canvas + scrub controls */}
+                <div className="flex-1 min-w-0 flex flex-col gap-3">
+                  <div
+                    ref={canvasContainerRef}
+                    className="rounded-xl overflow-hidden bg-card border border-border w-full"
+                    style={{ minHeight: canvasDims.height }}
+                  >
+                    <SkeletonCanvas
+                      frame={currentFrame ?? report.frames[0] ?? null}
+                      videoEl={videoElRef.current}
+                      width={canvasDims.width}
+                      height={canvasDims.height}
+                      safeThresholds={SAFE_THRESHOLDS}
+                    />
+                  </div>
                   <div className="flex items-center gap-3">
                     <button
                       onClick={() => setIsPlaying((p) => !p)}
@@ -375,31 +376,34 @@ export function Analyzer() {
                     />
                     <span className="font-mono text-xs text-muted-foreground w-12 text-right">{scrubTime.toFixed(2)}s</span>
                   </div>
-                  {currentFrame && (
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                      {[
-                        { label: "L. Knee Valgus", val: currentFrame.angles.leftKneeValgus, thresh: 10 },
-                        { label: "R. Knee Valgus", val: currentFrame.angles.rightKneeValgus, thresh: 10 },
-                        { label: "Hip–Ankle Dev.", val: currentFrame.angles.hipToAnkleDeviation, thresh: 15 },
-                        { label: "Spine Tilt", val: currentFrame.angles.spineTilt, thresh: 10 },
-                      ].map((m) => (
-                        <div
-                          key={m.label}
-                          className={`px-3 py-2 rounded-lg border text-center ${
-                            m.val > m.thresh * 1.8 ? "bg-red-500/8 border-red-500/20"
-                              : m.val > m.thresh ? "bg-amber-500/8 border-amber-500/20"
-                              : "bg-emerald-500/8 border-emerald-500/20"
-                          }`}
-                        >
-                          <p className="text-xs text-muted-foreground">{m.label}</p>
-                          <p className={`font-mono font-bold text-lg ${
-                            m.val > m.thresh * 1.8 ? "text-red-400" : m.val > m.thresh ? "text-amber-400" : "text-emerald-400"
-                          }`}>{m.val}°</p>
-                        </div>
-                      ))}
-                    </div>
-                  )}
                 </div>
+
+                {/* Right: live per-frame metric cards */}
+                {currentFrame && (
+                  <div className="lg:w-52 w-full flex flex-col gap-2 shrink-0">
+                    <p className="text-xs uppercase tracking-widest text-muted-foreground font-sans mb-1">Live Metrics</p>
+                    {[
+                      { label: "L. Knee Valgus", val: currentFrame.angles.leftKneeValgus, thresh: 10 },
+                      { label: "R. Knee Valgus", val: currentFrame.angles.rightKneeValgus, thresh: 10 },
+                      { label: "Hip–Ankle Dev.", val: currentFrame.angles.hipToAnkleDeviation, thresh: 15 },
+                      { label: "Spine Tilt", val: currentFrame.angles.spineTilt, thresh: 10 },
+                    ].map((m) => (
+                      <div
+                        key={m.label}
+                        className={`px-4 py-3 rounded-xl border flex items-center justify-between gap-3 ${
+                          m.val > m.thresh * 1.8 ? "bg-red-500/8 border-red-500/20"
+                            : m.val > m.thresh ? "bg-amber-500/8 border-amber-500/20"
+                            : "bg-emerald-500/8 border-emerald-500/20"
+                        }`}
+                      >
+                        <p className="text-sm text-muted-foreground leading-tight">{m.label}</p>
+                        <p className={`font-mono font-bold text-xl tabular-nums shrink-0 ${
+                          m.val > m.thresh * 1.8 ? "text-red-400" : m.val > m.thresh ? "text-amber-400" : "text-emerald-400"
+                        }`}>{m.val}°</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
 
