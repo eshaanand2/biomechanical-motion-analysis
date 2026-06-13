@@ -124,7 +124,7 @@ export function Analyzer() {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      <header className="border-b border-border bg-card/60 backdrop-blur-sm sticky top-0 z-20">
+      <header className="site-header border-b sticky top-0 z-20">
         <div className="max-w-5xl mx-auto px-4 py-3 flex items-center gap-3">
           <div className="flex items-center gap-2.5">
             <div className="p-1.5 rounded-lg bg-primary/15">

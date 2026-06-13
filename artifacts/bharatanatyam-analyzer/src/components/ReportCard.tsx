@@ -45,10 +45,10 @@ function MetricBar({ metric }: { metric: MetricSummary }) {
           width: `${clampedPct}%`,
           background:
             metric.risk === "safe"
-              ? "hsl(142 65% 42%)"
+              ? "hsl(148 42% 30%)"
               : metric.risk === "warning"
-              ? "hsl(38 88% 50%)"
-              : "hsl(0 72% 55%)",
+              ? "hsl(40 70% 40%)"
+              : "hsl(14 62% 44%)",
         }}
       />
       <div

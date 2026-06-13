@@ -231,8 +231,8 @@ export function LiveCamera({ onReport, onError }: LiveCameraProps) {
   return (
     <div className="flex flex-col gap-4 w-full max-w-3xl mx-auto">
       <div
-        className="relative rounded-xl overflow-hidden bg-black border border-border"
-        style={{ transform: "scaleX(-1)" }}
+        className="relative rounded-xl overflow-hidden border"
+        style={{ backgroundColor: "hsl(222 52% 16%)", borderColor: "hsl(222 40% 24%)", transform: "scaleX(-1)" }}
       >
         <video
           ref={videoRef}
