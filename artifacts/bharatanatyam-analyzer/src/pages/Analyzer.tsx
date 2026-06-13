@@ -131,7 +131,7 @@ export function Analyzer() {
               <Activity className="w-4 h-4 text-primary" />
             </div>
             <div>
-              <h1 className="text-sm font-bold text-foreground leading-tight">Bharatanatyam Analyzer</h1>
+              <h1 className="text-sm font-normal text-foreground leading-tight">Bharatanatyam Analyzer</h1>
               <p className="text-xs text-muted-foreground leading-tight">Biomechanical Risk Assessment</p>
             </div>
           </div>
@@ -153,7 +153,7 @@ export function Analyzer() {
         {inputMode === null && !isDone && (
           <div className="flex flex-col items-center gap-8">
             <div className="text-center max-w-xl">
-              <h2 className="text-3xl font-bold text-foreground mb-3">Choose Input Mode</h2>
+              <h2 className="text-3xl font-normal text-foreground mb-3">Choose Input Mode</h2>
               <p className="text-muted-foreground">
                 Program runs entirely in your browser — no data is uploaded to any server.
                 Works best with a view of the full body from the front or side.
@@ -197,7 +197,7 @@ export function Analyzer() {
         {inputMode === "upload" && status.stage === "idle" && (
           <div className="flex flex-col items-center gap-8">
             <div className="text-center max-w-xl">
-              <h2 className="text-3xl font-bold text-foreground mb-3">Upload a Dance Video</h2>
+              <h2 className="text-3xl font-normal text-foreground mb-3">Upload a Dance Video</h2>
               <p className="text-muted-foreground">
                 Program runs entirely in your browser — no data is uploaded to any server.
                 Works best with a clip shot from the front or side.
@@ -219,7 +219,7 @@ export function Analyzer() {
         {inputMode === "live" && !isDone && status.stage !== "error" && (
           <div className="flex flex-col items-center gap-6">
             <div className="text-center max-w-lg">
-              <h2 className="text-2xl font-bold text-foreground mb-2">Live Camera Analysis</h2>
+              <h2 className="text-2xl font-normal text-foreground mb-2">Live Camera Analysis</h2>
               <p className="text-sm text-muted-foreground">
                 Stand so your full body is visible. Hit <span className="text-foreground font-medium">Start Recording</span> when ready to dance.
               </p>

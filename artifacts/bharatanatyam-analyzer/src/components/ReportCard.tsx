@@ -239,7 +239,7 @@ export function ReportCard({ report, onSeekTo }: ReportCardProps) {
     <div className="w-full max-w-2xl mx-auto" ref={reportRef}>
       <div className="mb-6 flex items-start justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-foreground">Biomechanical Risk Report</h2>
+          <h2 className="text-xl font-normal text-foreground">Biomechanical Risk Report</h2>
           <p className="text-sm text-muted-foreground mt-1">
             {report.framesAnalyzed} frames &nbsp;·&nbsp; {report.durationSeconds}s duration
           </p>
