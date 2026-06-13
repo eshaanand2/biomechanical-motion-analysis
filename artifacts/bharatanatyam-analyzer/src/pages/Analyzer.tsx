@@ -149,7 +149,7 @@ export function Analyzer() {
           {(isDone || inputMode !== null) && (
             <button
               onClick={handleReset}
-              className="ml-auto flex items-center gap-1.5 text-xs text-[hsl(190_62%_35%)] hover:text-[hsl(190_62%_25%)] transition-colors font-medium"
+              className="ml-auto flex items-center gap-1.5 text-xs text-white font-medium bg-[hsl(190_62%_35%)] hover:bg-[hsl(190_62%_28%)] transition-colors px-3 py-1.5 rounded"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
               New Analysis
