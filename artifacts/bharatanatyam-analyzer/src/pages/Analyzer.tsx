@@ -394,26 +394,40 @@ export function Analyzer() {
                     <p className="text-xs uppercase tracking-widest text-muted-foreground font-sans">Live Metrics</p>
                     <div className="grid grid-cols-2 gap-3 flex-1">
                       {[
-                        { label: "L. Knee Valgus", desc: "Inward knee drift when bending deep", val: currentFrame.angles.leftKneeValgus, thresh: 10 },
-                        { label: "R. Knee Valgus", desc: "Inward knee drift when bending deep", val: currentFrame.angles.rightKneeValgus, thresh: 10 },
-                        { label: "Hip–Ankle Dev.", desc: "Weight distribution between both feet", val: currentFrame.angles.hipToAnkleDeviation, thresh: 15 },
-                        { label: "Spine Tilt", desc: "Upper body sideways tilt during movement", val: currentFrame.angles.spineTilt, thresh: 10 },
-                      ].map((m) => (
-                        <div
-                          key={m.label}
-                          className={`rounded-xl border flex flex-col items-center justify-center gap-1.5 p-4 text-center ${
-                            m.val > m.thresh * 1.8 ? "bg-red-500/8 border-red-500/20"
-                              : m.val > m.thresh ? "bg-amber-500/8 border-amber-500/20"
-                              : "bg-emerald-500/8 border-emerald-500/20"
-                          }`}
-                        >
-                          <p className="text-sm font-semibold text-foreground leading-tight">{m.label}</p>
-                          <p className="text-xs text-muted-foreground leading-snug">{m.desc}</p>
-                          <p className={`font-mono font-bold text-3xl tabular-nums mt-1 ${
-                            m.val > m.thresh * 1.8 ? "text-red-400" : m.val > m.thresh ? "text-amber-400" : "text-emerald-400"
-                          }`}>{m.val}°</p>
-                        </div>
-                      ))}
+                        { label: "L. Knee Valgus", desc: "Inward knee drift when bending deep", val: currentFrame.angles.leftKneeValgus, thresh: 10, safe: "Safe < 10°" },
+                        { label: "R. Knee Valgus", desc: "Inward knee drift when bending deep", val: currentFrame.angles.rightKneeValgus, thresh: 10, safe: "Safe < 10°" },
+                        { label: "Hip–Ankle Dev.", desc: "Weight distribution between both feet", val: currentFrame.angles.hipToAnkleDeviation, thresh: 15, safe: "Safe < 15°" },
+                        { label: "Spine Tilt", desc: "Upper body sideways tilt during movement", val: currentFrame.angles.spineTilt, thresh: 10, safe: "Safe < 10°" },
+                      ].map((m) => {
+                        const isOver = m.val > m.thresh;
+                        const isDanger = m.val > m.thresh * 1.8;
+                        const overBy = Math.max(0, m.val - m.thresh).toFixed(1);
+                        return (
+                          <div
+                            key={m.label}
+                            className={`rounded-xl border flex flex-col items-center justify-between p-5 text-center h-full ${
+                              isDanger ? "bg-red-500/8 border-red-500/20"
+                                : isOver ? "bg-amber-500/8 border-amber-500/20"
+                                : "bg-emerald-500/8 border-emerald-500/20"
+                            }`}
+                          >
+                            <div className="flex flex-col gap-1">
+                              <p className="text-base font-semibold text-foreground leading-tight">{m.label}</p>
+                              <p className="text-xs text-muted-foreground leading-snug">{m.desc}</p>
+                            </div>
+                            <p className={`font-mono font-bold text-4xl tabular-nums ${
+                              isDanger ? "text-red-400" : isOver ? "text-amber-400" : "text-emerald-400"
+                            }`}>{m.val}°</p>
+                            <div className="flex flex-col gap-0.5">
+                              <p className="text-xs text-muted-foreground">{m.safe}</p>
+                              {isOver
+                                ? <p className={`text-xs font-medium ${isDanger ? "text-red-400" : "text-amber-400"}`}>+{overBy}° over limit</p>
+                                : <p className="text-xs font-medium text-emerald-500">Within safe range</p>
+                              }
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
                 )}
