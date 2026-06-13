@@ -2,19 +2,18 @@ import { useState, useRef, useCallback, useEffect } from "react";
 import { VideoUpload } from "../components/VideoUpload";
 import { SkeletonCanvas } from "../components/SkeletonCanvas";
 import { ReportCard } from "../components/ReportCard";
+import { LiveCamera } from "../components/LiveCamera";
 import { usePoseEstimation } from "../hooks/usePoseEstimation";
 import type { ProcessingStatus, BiomechanicalReport, FrameResult } from "../lib/poseTypes";
-import { Activity, ChevronLeft, Play, Pause } from "lucide-react";
+import { Activity, ChevronLeft, Play, Pause, Upload, Camera } from "lucide-react";
 
-const SAFE_THRESHOLDS = {
-  kneeValgus: 10,
-  hipAnkle: 15,
-  spine: 10,
-};
+const SAFE_THRESHOLDS = { kneeValgus: 10, hipAnkle: 15, spine: 10 };
 
 type Tab = "overlay" | "report";
+type InputMode = null | "upload" | "live";
 
 export function Analyzer() {
+  const [inputMode, setInputMode] = useState<InputMode>(null);
   const [status, setStatus] = useState<ProcessingStatus>({ stage: "idle" });
   const [videoFile, setVideoFile] = useState<File | null>(null);
   const [report, setReport] = useState<BiomechanicalReport | null>(null);
@@ -29,38 +28,42 @@ export function Analyzer() {
   const animFrameRef = useRef<number>(0);
 
   const { processVideo, abort } = usePoseEstimation({
-    onProgress: (done, total) => {
-      setStatus({ stage: "processing", progress: done, framesTotal: total });
-    },
+    onProgress: (done, total) => setStatus({ stage: "processing", progress: done, framesTotal: total }),
     onComplete: (r) => {
       setReport(r);
       setStatus({ stage: "done", report: r });
       setActiveTab("report");
     },
-    onError: (msg) => {
-      setStatus({ stage: "error", message: msg });
-    },
+    onError: (msg) => setStatus({ stage: "error", message: msg }),
   });
 
-  const handleVideoReady = useCallback(
-    (videoEl: HTMLVideoElement, file: File) => {
-      videoElRef.current = videoEl;
-      setVideoFile(file);
-      setReport(null);
-      setCurrentFrame(null);
-      setScrubTime(0);
-      setStatus({ stage: "idle" });
+  const handleReset = useCallback(() => {
+    abort();
+    setInputMode(null);
+    setStatus({ stage: "idle" });
+    setReport(null);
+    setVideoFile(null);
+    setCurrentFrame(null);
+    setScrubTime(0);
+    setIsPlaying(false);
+    videoElRef.current = null;
+  }, [abort]);
 
-      videoEl.onloadeddata = () => {
-        const vw = videoEl.videoWidth || 640;
-        const vh = videoEl.videoHeight || 360;
-        const maxW = canvasContainerRef.current?.clientWidth ?? 640;
-        const scale = Math.min(1, maxW / vw);
-        setCanvasDims({ width: Math.round(vw * scale), height: Math.round(vh * scale) });
-      };
-    },
-    []
-  );
+  const handleVideoReady = useCallback((videoEl: HTMLVideoElement, file: File) => {
+    videoElRef.current = videoEl;
+    setVideoFile(file);
+    setReport(null);
+    setCurrentFrame(null);
+    setScrubTime(0);
+    setStatus({ stage: "idle" });
+    videoEl.onloadeddata = () => {
+      const vw = videoEl.videoWidth || 640;
+      const vh = videoEl.videoHeight || 360;
+      const maxW = canvasContainerRef.current?.clientWidth ?? 640;
+      const scale = Math.min(1, maxW / vw);
+      setCanvasDims({ width: Math.round(vw * scale), height: Math.round(vh * scale) });
+    };
+  }, []);
 
   const handleAnalyze = useCallback(async () => {
     const videoEl = videoElRef.current;
@@ -71,32 +74,23 @@ export function Analyzer() {
     await processVideo(videoEl);
   }, [processVideo]);
 
-  const handleScrub = useCallback(
-    (t: number) => {
-      if (!report) return;
-      setScrubTime(t);
-      const closest = report.frames.reduce((best, f) =>
-        Math.abs(f.timeSeconds - t) < Math.abs(best.timeSeconds - t) ? f : best
-      );
-      setCurrentFrame(closest);
-
-      const videoEl = videoElRef.current;
-      if (videoEl) videoEl.currentTime = t;
-    },
-    [report]
-  );
+  const handleScrub = useCallback((t: number) => {
+    if (!report) return;
+    setScrubTime(t);
+    const closest = report.frames.reduce((best, f) =>
+      Math.abs(f.timeSeconds - t) < Math.abs(best.timeSeconds - t) ? f : best
+    );
+    setCurrentFrame(closest);
+    if (videoElRef.current) videoElRef.current.currentTime = t;
+  }, [report]);
 
   useEffect(() => {
     if (!isPlaying || !report) return;
-
     const tick = () => {
       const videoEl = videoElRef.current;
       if (!videoEl) return;
       const t = videoEl.currentTime;
-      if (t >= report.durationSeconds) {
-        setIsPlaying(false);
-        return;
-      }
+      if (t >= report.durationSeconds) { setIsPlaying(false); return; }
       setScrubTime(t);
       const closest = report.frames.reduce((best, f) =>
         Math.abs(f.timeSeconds - t) < Math.abs(best.timeSeconds - t) ? f : best
@@ -104,26 +98,29 @@ export function Analyzer() {
       setCurrentFrame(closest);
       animFrameRef.current = requestAnimationFrame(tick);
     };
-
     const videoEl = videoElRef.current;
-    if (videoEl) {
-      videoEl.play().catch(() => {});
-    }
+    if (videoEl) videoEl.play().catch(() => {});
     animFrameRef.current = requestAnimationFrame(tick);
-
     return () => {
       cancelAnimationFrame(animFrameRef.current);
       if (videoEl) videoEl.pause();
     };
   }, [isPlaying, report]);
 
+  const handleLiveReport = useCallback((r: BiomechanicalReport) => {
+    setReport(r);
+    setStatus({ stage: "done", report: r });
+    setActiveTab("report");
+  }, []);
+
+  const handleLiveError = useCallback((msg: string) => {
+    setStatus({ stage: "error", message: msg });
+  }, []);
+
   const isDone = status.stage === "done";
   const isProcessing = status.stage === "processing" || status.stage === "initializing";
-
-  const progressPct =
-    status.stage === "processing"
-      ? Math.round((status.progress / status.framesTotal) * 100)
-      : 0;
+  const progressPct = status.stage === "processing"
+    ? Math.round((status.progress / status.framesTotal) * 100) : 0;
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -134,25 +131,13 @@ export function Analyzer() {
               <Activity className="w-4 h-4 text-primary" />
             </div>
             <div>
-              <h1 className="text-sm font-bold text-foreground leading-tight">
-                Bharatanatyam Analyzer
-              </h1>
-              <p className="text-xs text-muted-foreground leading-tight">
-                Biomechanical Risk Assessment
-              </p>
+              <h1 className="text-sm font-bold text-foreground leading-tight">Bharatanatyam Analyzer</h1>
+              <p className="text-xs text-muted-foreground leading-tight">Biomechanical Risk Assessment</p>
             </div>
           </div>
-
-          {isDone && (
+          {(isDone || inputMode !== null) && (
             <button
-              onClick={() => {
-                abort();
-                setStatus({ stage: "idle" });
-                setReport(null);
-                setVideoFile(null);
-                setCurrentFrame(null);
-                videoElRef.current = null;
-              }}
+              onClick={handleReset}
               className="ml-auto flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
@@ -163,19 +148,62 @@ export function Analyzer() {
       </header>
 
       <main className="flex-1 max-w-5xl mx-auto w-full px-4 py-8">
-        {status.stage === "idle" && (
+
+        {/* Mode selection */}
+        {inputMode === null && !isDone && (
           <div className="flex flex-col items-center gap-8">
             <div className="text-center max-w-xl">
-              <h2 className="text-3xl font-bold text-foreground mb-3">
-                Upload a Dance Video
-              </h2>
+              <h2 className="text-3xl font-bold text-foreground mb-3">Choose Input Mode</h2>
               <p className="text-muted-foreground">
-                Program runs entirely in your browser — no data is uploaded to any server. Works best with a clip shot from the front or side.
+                Program runs entirely in your browser — no data is uploaded to any server.
+                Works best with a view of the full body from the front or side.
               </p>
             </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-xl">
+              <button
+                onClick={() => setInputMode("upload")}
+                className="group flex flex-col items-center gap-4 p-8 rounded-2xl border-2 border-border hover:border-primary/50 bg-card hover:bg-muted/40 transition-all text-left"
+              >
+                <div className="p-4 rounded-xl bg-muted group-hover:bg-primary/10 transition-colors">
+                  <Upload className="w-7 h-7 text-muted-foreground group-hover:text-primary transition-colors" />
+                </div>
+                <div>
+                  <p className="font-semibold text-foreground text-center">Upload Recording</p>
+                  <p className="text-sm text-muted-foreground mt-1 text-center">
+                    Analyze a pre-recorded video at your own pace
+                  </p>
+                </div>
+              </button>
 
+              <button
+                onClick={() => setInputMode("live")}
+                className="group flex flex-col items-center gap-4 p-8 rounded-2xl border-2 border-border hover:border-primary/50 bg-card hover:bg-muted/40 transition-all text-left"
+              >
+                <div className="p-4 rounded-xl bg-muted group-hover:bg-primary/10 transition-colors">
+                  <Camera className="w-7 h-7 text-muted-foreground group-hover:text-primary transition-colors" />
+                </div>
+                <div>
+                  <p className="font-semibold text-foreground text-center">Live Camera</p>
+                  <p className="text-sm text-muted-foreground mt-1 text-center">
+                    Use your webcam to analyze movement in real time
+                  </p>
+                </div>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Upload mode — idle state */}
+        {inputMode === "upload" && status.stage === "idle" && (
+          <div className="flex flex-col items-center gap-8">
+            <div className="text-center max-w-xl">
+              <h2 className="text-3xl font-bold text-foreground mb-3">Upload a Dance Video</h2>
+              <p className="text-muted-foreground">
+                Program runs entirely in your browser — no data is uploaded to any server.
+                Works best with a clip shot from the front or side.
+              </p>
+            </div>
             <VideoUpload onVideoReady={handleVideoReady} />
-
             {videoFile && (
               <button
                 onClick={handleAnalyze}
@@ -187,6 +215,20 @@ export function Analyzer() {
           </div>
         )}
 
+        {/* Live camera mode */}
+        {inputMode === "live" && !isDone && status.stage !== "error" && (
+          <div className="flex flex-col items-center gap-6">
+            <div className="text-center max-w-lg">
+              <h2 className="text-2xl font-bold text-foreground mb-2">Live Camera Analysis</h2>
+              <p className="text-sm text-muted-foreground">
+                Stand so your full body is visible. Hit <span className="text-foreground font-medium">Start Recording</span> when ready to dance.
+              </p>
+            </div>
+            <LiveCamera onReport={handleLiveReport} onError={handleLiveError} />
+          </div>
+        )}
+
+        {/* Initializing */}
         {status.stage === "initializing" && (
           <div className="flex flex-col items-center gap-6 py-16">
             <div className="w-12 h-12 rounded-full border-2 border-primary border-t-transparent animate-spin" />
@@ -197,6 +239,7 @@ export function Analyzer() {
           </div>
         )}
 
+        {/* Processing */}
         {status.stage === "processing" && (
           <div className="flex flex-col items-center gap-6 py-16">
             <div className="w-full max-w-sm">
@@ -205,10 +248,7 @@ export function Analyzer() {
                 <span className="font-mono text-primary">{progressPct}%</span>
               </div>
               <div className="h-2 rounded-full bg-muted overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-primary transition-all duration-150"
-                  style={{ width: `${progressPct}%` }}
-                />
+                <div className="h-full rounded-full bg-primary transition-all duration-150" style={{ width: `${progressPct}%` }} />
               </div>
               <p className="text-xs text-muted-foreground mt-2 text-center">
                 Frame {status.progress} of {status.framesTotal}
@@ -223,6 +263,7 @@ export function Analyzer() {
           </div>
         )}
 
+        {/* Error */}
         {status.stage === "error" && (
           <div className="flex flex-col items-center gap-4 py-16 text-center">
             <div className="p-4 rounded-full bg-red-500/10">
@@ -233,7 +274,7 @@ export function Analyzer() {
               <p className="text-sm text-muted-foreground mt-1 max-w-sm">{status.message}</p>
             </div>
             <button
-              onClick={() => setStatus({ stage: "idle" })}
+              onClick={handleReset}
               className="px-4 py-2 rounded-lg bg-secondary text-secondary-foreground text-sm hover:bg-muted transition-colors"
             >
               Try Again
@@ -241,25 +282,28 @@ export function Analyzer() {
           </div>
         )}
 
+        {/* Done */}
         {isDone && report && (
           <div className="flex flex-col gap-6">
-            <div className="flex gap-1 p-1 rounded-xl bg-muted w-fit">
-              {(["overlay", "report"] as Tab[]).map((tab) => (
-                <button
-                  key={tab}
-                  onClick={() => setActiveTab(tab)}
-                  className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all ${
-                    activeTab === tab
-                      ? "bg-card text-foreground shadow-sm"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {tab === "overlay" ? "Skeleton Overlay" : "Risk Report"}
-                </button>
-              ))}
-            </div>
+            {/* Tab bar — only show overlay tab when there's a video to scrub */}
+            {inputMode === "upload" && (
+              <div className="flex gap-1 p-1 rounded-xl bg-muted w-fit">
+                {(["overlay", "report"] as Tab[]).map((tab) => (
+                  <button
+                    key={tab}
+                    onClick={() => setActiveTab(tab)}
+                    className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all ${
+                      activeTab === tab ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {tab === "overlay" ? "Skeleton Overlay" : "Risk Report"}
+                  </button>
+                ))}
+              </div>
+            )}
 
-            {activeTab === "overlay" && (
+            {/* Skeleton overlay (upload mode only) */}
+            {activeTab === "overlay" && inputMode === "upload" && (
               <div className="flex flex-col gap-4">
                 <div
                   ref={canvasContainerRef}
@@ -274,18 +318,13 @@ export function Analyzer() {
                     safeThresholds={SAFE_THRESHOLDS}
                   />
                 </div>
-
                 <div className="flex flex-col gap-3">
                   <div className="flex items-center gap-3">
                     <button
                       onClick={() => setIsPlaying((p) => !p)}
                       className="p-2 rounded-lg bg-secondary border border-border hover:bg-muted transition-colors"
                     >
-                      {isPlaying ? (
-                        <Pause className="w-4 h-4 text-foreground" />
-                      ) : (
-                        <Play className="w-4 h-4 text-foreground" />
-                      )}
+                      {isPlaying ? <Pause className="w-4 h-4 text-foreground" /> : <Play className="w-4 h-4 text-foreground" />}
                     </button>
                     <input
                       type="range"
@@ -293,17 +332,11 @@ export function Analyzer() {
                       max={report.durationSeconds}
                       step={0.05}
                       value={scrubTime}
-                      onChange={(e) => {
-                        setIsPlaying(false);
-                        handleScrub(parseFloat(e.target.value));
-                      }}
+                      onChange={(e) => { setIsPlaying(false); handleScrub(parseFloat(e.target.value)); }}
                       className="flex-1 accent-primary"
                     />
-                    <span className="font-mono text-xs text-muted-foreground w-12 text-right">
-                      {scrubTime.toFixed(2)}s
-                    </span>
+                    <span className="font-mono text-xs text-muted-foreground w-12 text-right">{scrubTime.toFixed(2)}s</span>
                   </div>
-
                   {currentFrame && (
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                       {[
@@ -315,25 +348,15 @@ export function Analyzer() {
                         <div
                           key={m.label}
                           className={`px-3 py-2 rounded-lg border text-center ${
-                            m.val > m.thresh * 1.8
-                              ? "bg-red-500/8 border-red-500/20"
-                              : m.val > m.thresh
-                              ? "bg-amber-500/8 border-amber-500/20"
+                            m.val > m.thresh * 1.8 ? "bg-red-500/8 border-red-500/20"
+                              : m.val > m.thresh ? "bg-amber-500/8 border-amber-500/20"
                               : "bg-emerald-500/8 border-emerald-500/20"
                           }`}
                         >
                           <p className="text-xs text-muted-foreground">{m.label}</p>
-                          <p
-                            className={`font-mono font-bold text-lg ${
-                              m.val > m.thresh * 1.8
-                                ? "text-red-400"
-                                : m.val > m.thresh
-                                ? "text-amber-400"
-                                : "text-emerald-400"
-                            }`}
-                          >
-                            {m.val}°
-                          </p>
+                          <p className={`font-mono font-bold text-lg ${
+                            m.val > m.thresh * 1.8 ? "text-red-400" : m.val > m.thresh ? "text-amber-400" : "text-emerald-400"
+                          }`}>{m.val}°</p>
                         </div>
                       ))}
                     </div>
@@ -342,14 +365,15 @@ export function Analyzer() {
               </div>
             )}
 
-            {activeTab === "report" && (
+            {/* Report — always visible in live mode, tab-gated in upload mode */}
+            {(activeTab === "report" || inputMode === "live") && (
               <ReportCard
                 report={report}
-                onSeekTo={(t) => {
+                onSeekTo={inputMode === "upload" ? (t) => {
                   setIsPlaying(false);
                   handleScrub(t);
                   setActiveTab("overlay");
-                }}
+                } : undefined}
               />
             )}
           </div>
