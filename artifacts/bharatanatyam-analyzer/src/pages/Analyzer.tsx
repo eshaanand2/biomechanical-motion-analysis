@@ -59,8 +59,8 @@ export function Analyzer() {
     videoEl.onloadeddata = () => {
       const vw = videoEl.videoWidth || 640;
       const vh = videoEl.videoHeight || 360;
-      const maxH = Math.max(240, Math.min(520, window.innerHeight - 185));
-      const maxW = Math.max(280, Math.min(560, Math.round(window.innerWidth * 0.40)));
+      const maxH = Math.max(220, Math.min(480, window.innerHeight - 225));
+      const maxW = Math.max(260, Math.min(520, Math.round(window.innerWidth * 0.37)));
       const scale = Math.min(1, maxW / vw, maxH / vh);
       setCanvasDims({ width: Math.round(vw * scale), height: Math.round(vh * scale) });
     };
@@ -91,8 +91,8 @@ export function Analyzer() {
     const videoEl = videoElRef.current;
     const vw = videoEl.videoWidth || 640;
     const vh = videoEl.videoHeight || 360;
-    const maxH = Math.max(240, Math.min(520, window.innerHeight - 185));
-    const maxW = Math.max(280, Math.min(560, Math.round(window.innerWidth * 0.40)));
+    const maxH = Math.max(220, Math.min(480, window.innerHeight - 225));
+    const maxW = Math.max(260, Math.min(520, Math.round(window.innerWidth * 0.37)));
     const scale = Math.min(1, maxW / vw, maxH / vh);
     setCanvasDims({ width: Math.round(vw * scale), height: Math.round(vh * scale) });
   }, [activeTab]);
