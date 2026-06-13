@@ -125,7 +125,7 @@ export function Analyzer() {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <header className="site-header border-b sticky top-0 z-20">
-        <div className="max-w-5xl mx-auto px-4 py-3 flex items-center gap-3">
+        <div className="max-w-7xl mx-auto px-6 py-3 flex items-center gap-3">
           <div className="flex items-center gap-2.5">
             <div className="p-1.5 rounded-lg bg-primary/15">
               <Activity className="w-4 h-4 text-primary" />
@@ -144,29 +144,29 @@ export function Analyzer() {
         </div>
       </header>
 
-      <main className="flex-1 max-w-5xl mx-auto w-full px-4 py-8">
+      <main className="flex-1 max-w-7xl mx-auto w-full px-6 py-10">
 
         {/* Mode selection */}
         {inputMode === null && !isDone && (
-          <div className="flex flex-col items-center gap-8">
-            <div className="text-center max-w-xl">
-              <h2 className="text-5xl font-normal text-foreground mb-3">Choose Input Mode</h2>
-              <p className="text-muted-foreground">
+          <div className="flex flex-col items-center gap-12 min-h-[calc(100vh-120px)] justify-center pb-12">
+            <div className="text-center max-w-2xl">
+              <h2 className="text-6xl font-normal text-foreground mb-4">Choose Input Mode</h2>
+              <p className="text-muted-foreground text-lg">
                 Program runs entirely in your browser — no data is uploaded to any server.
                 Works best with a view of the full body from the front or side.
               </p>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-xl">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 w-full max-w-3xl">
               <button
                 onClick={() => setInputMode("upload")}
-                className="group flex flex-col items-center gap-4 p-8 rounded-2xl border-2 border-border hover:border-primary/50 bg-card hover:bg-muted/40 transition-all text-left"
+                className="group flex flex-col items-center gap-6 p-10 rounded-2xl border-2 border-border hover:border-primary/50 bg-card hover:bg-muted/40 transition-all text-left"
               >
-                <div className="p-4 rounded-xl bg-muted group-hover:bg-primary/10 transition-colors">
-                  <Upload className="w-7 h-7 text-muted-foreground group-hover:text-primary transition-colors" />
+                <div className="p-5 rounded-2xl bg-muted group-hover:bg-primary/10 transition-colors">
+                  <Upload className="w-9 h-9 text-muted-foreground group-hover:text-primary transition-colors" />
                 </div>
                 <div>
-                  <p className="font-semibold text-foreground text-center">Upload Recording</p>
-                  <p className="text-sm text-muted-foreground mt-1 text-center">
+                  <p className="font-semibold text-foreground text-center text-lg">Upload Recording</p>
+                  <p className="text-sm text-muted-foreground mt-2 text-center leading-relaxed">
                     Analyze a pre-recorded video at your own pace
                   </p>
                 </div>
@@ -174,14 +174,14 @@ export function Analyzer() {
 
               <button
                 onClick={() => setInputMode("live")}
-                className="group flex flex-col items-center gap-4 p-8 rounded-2xl border-2 border-border hover:border-primary/50 bg-card hover:bg-muted/40 transition-all text-left"
+                className="group flex flex-col items-center gap-6 p-10 rounded-2xl border-2 border-border hover:border-primary/50 bg-card hover:bg-muted/40 transition-all text-left"
               >
-                <div className="p-4 rounded-xl bg-muted group-hover:bg-primary/10 transition-colors">
-                  <Camera className="w-7 h-7 text-muted-foreground group-hover:text-primary transition-colors" />
+                <div className="p-5 rounded-2xl bg-muted group-hover:bg-primary/10 transition-colors">
+                  <Camera className="w-9 h-9 text-muted-foreground group-hover:text-primary transition-colors" />
                 </div>
                 <div>
-                  <p className="font-semibold text-foreground text-center">Live Camera</p>
-                  <p className="text-sm text-muted-foreground mt-1 text-center">
+                  <p className="font-semibold text-foreground text-center text-lg">Live Camera</p>
+                  <p className="text-sm text-muted-foreground mt-2 text-center leading-relaxed">
                     Use your webcam to analyze movement in real time
                   </p>
                 </div>
@@ -189,11 +189,11 @@ export function Analyzer() {
             </div>
 
             {/* How it works */}
-            <div className="w-full max-w-2xl mt-4">
-              <p className="text-center text-xs uppercase tracking-widest text-muted-foreground mb-6 font-sans">How it works</p>
-              <div className="relative flex items-start justify-between gap-2">
+            <div className="w-full max-w-4xl mt-2">
+              <p className="text-center text-xs uppercase tracking-widest text-muted-foreground mb-8 font-sans">How it works</p>
+              <div className="relative flex items-start justify-between gap-4">
                 {/* connecting line */}
-                <div className="absolute top-6 left-[calc(16.67%)] right-[calc(16.67%)] h-px border-t-2 border-dashed border-border" />
+                <div className="absolute top-7 left-[calc(16.67%)] right-[calc(16.67%)] h-px border-t-2 border-dashed border-border" />
 
                 {[
                   {
@@ -215,14 +215,14 @@ export function Analyzer() {
                     desc: "Review angles, risk flags, and timestamps",
                   },
                 ].map(({ icon, step, label, desc }) => (
-                  <div key={step} className="relative flex flex-col items-center gap-3 flex-1 px-2 text-center z-10">
-                    <div className="w-12 h-12 rounded-full bg-card border-2 border-border flex items-center justify-center text-primary shadow-sm">
+                  <div key={step} className="relative flex flex-col items-center gap-4 flex-1 px-4 text-center z-10">
+                    <div className="w-16 h-16 rounded-full bg-card border-2 border-border flex items-center justify-center text-primary shadow-sm">
                       {icon}
                     </div>
                     <div>
-                      <p className="text-[10px] font-sans uppercase tracking-wider text-muted-foreground mb-0.5">Step {step}</p>
-                      <p className="font-semibold text-foreground text-sm">{label}</p>
-                      <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{desc}</p>
+                      <p className="text-[11px] font-sans uppercase tracking-wider text-muted-foreground mb-1">Step {step}</p>
+                      <p className="font-semibold text-foreground text-base">{label}</p>
+                      <p className="text-sm text-muted-foreground mt-1.5 leading-relaxed">{desc}</p>
                     </div>
                   </div>
                 ))}
