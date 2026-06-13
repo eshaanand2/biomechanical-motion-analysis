@@ -21,6 +21,7 @@ export function Analyzer() {
   const [currentFrame, setCurrentFrame] = useState<FrameResult | null>(null);
   const [scrubTime, setScrubTime] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [selectedMetric, setSelectedMetric] = useState<string | null>(null);
 
   const videoElRef = useRef<HTMLVideoElement | null>(null);
   const canvasContainerRef = useRef<HTMLDivElement>(null);
@@ -365,6 +366,7 @@ export function Analyzer() {
                       width={canvasDims.width}
                       height={canvasDims.height}
                       safeThresholds={SAFE_THRESHOLDS}
+                      highlightMetric={selectedMetric}
                     />
                   </div>
                   <div className="flex items-center gap-3">
@@ -394,21 +396,25 @@ export function Analyzer() {
                     <p className="text-xs uppercase tracking-widest text-muted-foreground font-sans">Live Metrics</p>
                     <div className="grid grid-cols-2 gap-3 flex-1">
                       {[
-                        { label: "L. Knee Valgus", desc: "Inward knee drift when bending deep", val: currentFrame.angles.leftKneeValgus, thresh: 10, safe: "Safe < 10°" },
-                        { label: "R. Knee Valgus", desc: "Inward knee drift when bending deep", val: currentFrame.angles.rightKneeValgus, thresh: 10, safe: "Safe < 10°" },
-                        { label: "Hip–Ankle Dev.", desc: "Weight distribution between both feet", val: currentFrame.angles.hipToAnkleDeviation, thresh: 15, safe: "Safe < 15°" },
-                        { label: "Spine Tilt", desc: "Upper body sideways tilt during movement", val: currentFrame.angles.spineTilt, thresh: 10, safe: "Safe < 10°" },
+                        { key: "leftKneeValgus",      label: "L. Knee Valgus", desc: "Inward knee drift when bending deep",       val: currentFrame.angles.leftKneeValgus,       thresh: 10, safe: "Safe < 10°" },
+                        { key: "rightKneeValgus",     label: "R. Knee Valgus", desc: "Inward knee drift when bending deep",       val: currentFrame.angles.rightKneeValgus,      thresh: 10, safe: "Safe < 10°" },
+                        { key: "hipToAnkleDeviation", label: "Hip–Ankle Dev.", desc: "Weight distribution between both feet",     val: currentFrame.angles.hipToAnkleDeviation,  thresh: 15, safe: "Safe < 15°" },
+                        { key: "spineTilt",           label: "Spine Tilt",     desc: "Upper body sideways tilt during movement", val: currentFrame.angles.spineTilt,            thresh: 10, safe: "Safe < 10°" },
                       ].map((m) => {
                         const isOver = m.val > m.thresh;
                         const isDanger = m.val > m.thresh * 1.8;
                         const overBy = Math.max(0, m.val - m.thresh).toFixed(1);
+                        const isSelected = selectedMetric === m.key;
                         return (
-                          <div
-                            key={m.label}
-                            className={`rounded-xl border flex flex-col items-center justify-between p-5 text-center h-full ${
-                              isDanger ? "bg-red-500/8 border-red-500/20"
-                                : isOver ? "bg-amber-500/8 border-amber-500/20"
-                                : "bg-emerald-500/8 border-emerald-500/20"
+                          <button
+                            key={m.key}
+                            onClick={() => setSelectedMetric(prev => prev === m.key ? null : m.key)}
+                            className={`rounded-xl border flex flex-col items-center justify-between p-5 text-center h-full transition-all cursor-pointer ${
+                              isSelected
+                                ? "ring-2 ring-[hsl(190_62%_35%)] ring-offset-1 border-[hsl(190_62%_35%)] bg-[hsl(190_62%_35%)]/10"
+                                : isDanger ? "bg-red-500/8 border-red-500/20 hover:bg-red-500/12"
+                                : isOver ? "bg-amber-500/8 border-amber-500/20 hover:bg-amber-500/12"
+                                : "bg-emerald-500/8 border-emerald-500/20 hover:bg-emerald-500/12"
                             }`}
                           >
                             <div className="flex flex-col gap-1">
@@ -425,7 +431,7 @@ export function Analyzer() {
                                 : <p className="text-xs font-medium text-emerald-500">Within safe range</p>
                               }
                             </div>
-                          </div>
+                          </button>
                         );
                       })}
                     </div>
