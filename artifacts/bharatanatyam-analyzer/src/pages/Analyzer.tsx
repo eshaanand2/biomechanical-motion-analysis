@@ -130,6 +130,7 @@ export function Analyzer() {
             <div className="p-1.5 rounded-lg bg-primary/15">
               <Activity className="w-4 h-4 text-primary" />
             </div>
+            <p className="text-xs text-muted-foreground leading-tight">Biomechanical Risk Assessment</p>
           </div>
           {(isDone || inputMode !== null) && (
             <button
