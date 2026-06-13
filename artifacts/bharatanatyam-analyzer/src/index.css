@@ -76,7 +76,7 @@
 
   /* Warm cream parchment */
   --background: 36 38% 90%;
-  --foreground: 222 52% 18%;
+  --foreground: 190 62% 24%;
 
   --border: 28 32% 65%;
   --input: 34 30% 84%;
@@ -84,11 +84,11 @@
 
   /* Slightly deeper parchment for cards */
   --card: 33 34% 86%;
-  --card-foreground: 222 52% 18%;
+  --card-foreground: 190 62% 24%;
   --card-border: 28 28% 68%;
 
   --popover: 33 34% 86%;
-  --popover-foreground: 222 52% 18%;
+  --popover-foreground: 190 62% 24%;
   --popover-border: 28 28% 68%;
 
   /* Rust — main action color */
@@ -97,7 +97,7 @@
 
   /* Muted parchment variant */
   --secondary: 34 24% 80%;
-  --secondary-foreground: 222 45% 25%;
+  --secondary-foreground: 190 55% 28%;
 
   /* Light warm parchment */
   --muted: 35 20% 82%;
@@ -175,10 +175,10 @@
   color: hsl(36 30% 88%);
 }
 .site-header .text-primary {
-  color: hsl(40 80% 72%);
+  color: hsl(190 72% 72%);
 }
 .site-header .bg-primary\/15 {
-  background-color: hsl(28 30% 40% / 0.35);
+  background-color: hsl(190 60% 28% / 0.3);
 }
 .site-header .hover\:text-foreground:hover {
   color: hsl(36 40% 100%);
