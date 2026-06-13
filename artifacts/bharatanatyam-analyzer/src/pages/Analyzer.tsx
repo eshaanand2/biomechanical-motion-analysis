@@ -153,7 +153,7 @@ export function Analyzer() {
         {inputMode === null && !isDone && (
           <div className="flex flex-col items-center gap-8">
             <div className="text-center max-w-xl">
-              <h2 className="text-3xl font-normal text-foreground mb-3">Choose Input Mode</h2>
+              <h2 className="text-5xl font-normal text-foreground mb-3">Choose Input Mode</h2>
               <p className="text-muted-foreground">
                 Program runs entirely in your browser — no data is uploaded to any server.
                 Works best with a view of the full body from the front or side.
