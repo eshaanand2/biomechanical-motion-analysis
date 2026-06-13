@@ -121,10 +121,14 @@ export function Analyzer() {
     };
   }, [isPlaying, report]);
 
-  const handleLiveReport = useCallback((r: BiomechanicalReport) => {
+  const handleLiveReport = useCallback((r: BiomechanicalReport, vw: number, vh: number) => {
     setReport(r);
     setStatus({ stage: "done", report: r });
-    setActiveTab("report");
+    setActiveTab("overlay");
+    const maxH = Math.max(220, Math.min(480, window.innerHeight - 225));
+    const maxW = Math.max(260, Math.min(520, Math.round(window.innerWidth * 0.37)));
+    const scale = Math.min(1, maxW / vw, maxH / vh);
+    setCanvasDims({ width: Math.round(vw * scale), height: Math.round(vh * scale) });
   }, []);
 
   const handleLiveError = useCallback((msg: string) => {
@@ -337,9 +341,8 @@ export function Analyzer() {
         {/* Done */}
         {isDone && report && (
           <div className="flex flex-col gap-6">
-            {/* Tab bar — only show overlay tab when there's a video to scrub */}
-            {inputMode === "upload" && (
-              <div className="flex gap-1 p-1 rounded-xl bg-muted w-fit">
+            {/* Tab bar */}
+            <div className="flex gap-1 p-1 rounded-xl bg-muted w-fit">
                 {(["overlay", "report"] as Tab[]).map((tab) => (
                   <button
                     key={tab}
@@ -351,15 +354,17 @@ export function Analyzer() {
                     {tab === "overlay" ? "Skeleton Overlay" : "Risk Report"}
                   </button>
                 ))}
-              </div>
-            )}
+            </div>
 
-            {/* Skeleton overlay (upload mode only) */}
-            {activeTab === "overlay" && inputMode === "upload" && (
+            {/* Skeleton overlay */}
+            {activeTab === "overlay" && (
               <div className="flex flex-col lg:flex-row gap-4 items-start">
                 {/* Left: video canvas + scrub controls */}
                 <div className="shrink-0 flex flex-col gap-3" ref={canvasContainerRef}>
-                  <div className="rounded-xl overflow-hidden border border-border w-fit">
+                  <div
+                    className="rounded-xl overflow-hidden border border-border w-fit"
+                    style={inputMode === "live" ? { backgroundColor: "hsl(222 52% 12%)" } : undefined}
+                  >
                     <SkeletonCanvas
                       frame={currentFrame ?? report.frames[0] ?? null}
                       videoEl={videoElRef.current}
@@ -370,12 +375,14 @@ export function Analyzer() {
                     />
                   </div>
                   <div className="flex items-center gap-3">
-                    <button
-                      onClick={() => setIsPlaying((p) => !p)}
-                      className="p-2 rounded-lg bg-secondary border border-border hover:bg-muted transition-colors"
-                    >
-                      {isPlaying ? <Pause className="w-4 h-4 text-foreground" /> : <Play className="w-4 h-4 text-foreground" />}
-                    </button>
+                    {inputMode === "upload" && (
+                      <button
+                        onClick={() => setIsPlaying((p) => !p)}
+                        className="p-2 rounded-lg bg-secondary border border-border hover:bg-muted transition-colors"
+                      >
+                        {isPlaying ? <Pause className="w-4 h-4 text-foreground" /> : <Play className="w-4 h-4 text-foreground" />}
+                      </button>
+                    )}
                     <input
                       type="range"
                       min={0}
@@ -384,7 +391,7 @@ export function Analyzer() {
                       value={scrubTime}
                       onChange={(e) => { setIsPlaying(false); handleScrub(parseFloat(e.target.value)); }}
                       className="flex-1 accent-primary"
-                      style={{ width: canvasDims.width - 80 }}
+                      style={{ width: inputMode === "upload" ? canvasDims.width - 80 : canvasDims.width - 50 }}
                     />
                     <span className="font-mono text-xs text-muted-foreground w-12 text-right">{scrubTime.toFixed(2)}s</span>
                   </div>
@@ -440,15 +447,15 @@ export function Analyzer() {
               </div>
             )}
 
-            {/* Report — always visible in live mode, tab-gated in upload mode */}
-            {(activeTab === "report" || inputMode === "live") && (
+            {/* Report — tab-gated for both modes */}
+            {activeTab === "report" && (
               <ReportCard
                 report={report}
-                onSeekTo={inputMode === "upload" ? (t) => {
+                onSeekTo={(t) => {
                   setIsPlaying(false);
                   handleScrub(t);
                   setActiveTab("overlay");
-                } : undefined}
+                }}
               />
             )}
           </div>

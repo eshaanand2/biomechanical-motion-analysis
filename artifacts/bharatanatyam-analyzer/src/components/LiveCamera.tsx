@@ -72,7 +72,7 @@ function drawSkeleton(
 }
 
 interface LiveCameraProps {
-  onReport: (report: BiomechanicalReport) => void;
+  onReport: (report: BiomechanicalReport, vw: number, vh: number) => void;
   onError: (msg: string) => void;
 }
 
@@ -92,6 +92,7 @@ export function LiveCamera({ onReport, onError }: LiveCameraProps) {
   const recordingStartRef = useRef(0);
   const recordedFramesRef = useRef<FrameResult[]>([]);
   const isRecordingRef = useRef(false);
+  const videoDimsRef = useRef({ w: 640, h: 360 });
 
   const [camState, setCamState] = useState<CamState>("requesting");
   const [camError, setCamError] = useState("");
@@ -143,10 +144,13 @@ export function LiveCamera({ onReport, onError }: LiveCameraProps) {
         videoEl.srcObject = stream;
         videoEl.onloadedmetadata = () => {
           videoEl.play().then(() => {
+            const vw = videoEl.videoWidth || 640;
+            const vh = videoEl.videoHeight || 480;
+            videoDimsRef.current = { w: vw, h: vh };
             const canvas = canvasRef.current;
             if (canvas) {
-              canvas.width = videoEl.videoWidth || 640;
-              canvas.height = videoEl.videoHeight || 480;
+              canvas.width = vw;
+              canvas.height = vh;
             }
             startPoseAndDraw(videoEl);
           });
@@ -202,7 +206,7 @@ export function LiveCamera({ onReport, onError }: LiveCameraProps) {
       return;
     }
     const report = buildReport(frames, 10);
-    onReport(report);
+    onReport(report, videoDimsRef.current.w, videoDimsRef.current.h);
   };
 
   if (camState === "error") {
