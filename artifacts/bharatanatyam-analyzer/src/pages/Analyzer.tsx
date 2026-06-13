@@ -59,8 +59,8 @@ export function Analyzer() {
     videoEl.onloadeddata = () => {
       const vw = videoEl.videoWidth || 640;
       const vh = videoEl.videoHeight || 360;
-      const maxW = (canvasContainerRef.current?.clientWidth ?? 800) * 0.55;
-      const maxH = Math.round(window.innerHeight * 0.52);
+      const maxW = 460;
+      const maxH = 320;
       const scale = Math.min(1, maxW / vw, maxH / vh);
       setCanvasDims({ width: Math.round(vw * scale), height: Math.round(vh * scale) });
     };
@@ -84,6 +84,18 @@ export function Analyzer() {
     setCurrentFrame(closest);
     if (videoElRef.current) videoElRef.current.currentTime = t;
   }, [report]);
+
+  // Recalculate canvas dims whenever overlay tab is active (catches already-analysed videos)
+  useEffect(() => {
+    if (activeTab !== "overlay" || !videoElRef.current) return;
+    const videoEl = videoElRef.current;
+    const vw = videoEl.videoWidth || 640;
+    const vh = videoEl.videoHeight || 360;
+    const maxW = 460;
+    const maxH = 320;
+    const scale = Math.min(1, maxW / vw, maxH / vh);
+    setCanvasDims({ width: Math.round(vw * scale), height: Math.round(vh * scale) });
+  }, [activeTab]);
 
   useEffect(() => {
     if (!isPlaying || !report) return;
