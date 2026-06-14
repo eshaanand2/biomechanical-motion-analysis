@@ -57,10 +57,32 @@ export function Analyzer() {
     setCurrentFrame(null);
     setScrubTime(0);
     setIsPlaying(false);
+    setSelectedMetric(null);
     const vid = videoElRef.current;
     if (vid && vid.src.startsWith("blob:")) URL.revokeObjectURL(vid.src);
     videoElRef.current = null;
   }, [abort]);
+
+  const handleBack = useCallback(() => {
+    if (status.stage === "done") {
+      // From results → back to the input step (keep mode active)
+      abort();
+      setReport(null);
+      setCurrentFrame(null);
+      setScrubTime(0);
+      setIsPlaying(false);
+      setSelectedMetric(null);
+      setStatus({ stage: "idle" });
+      if (inputMode === "live") {
+        const vid = videoElRef.current;
+        if (vid && vid.src.startsWith("blob:")) URL.revokeObjectURL(vid.src);
+        videoElRef.current = null;
+      }
+    } else {
+      // From input step → back to mode selection
+      handleReset();
+    }
+  }, [status.stage, inputMode, abort, handleReset]);
 
   const handleVideoReady = useCallback((videoEl: HTMLVideoElement, file: File) => {
     videoElRef.current = videoEl;
@@ -160,11 +182,11 @@ export function Analyzer() {
           </div>
           {(isDone || inputMode !== null) && (
             <button
-              onClick={handleReset}
+              onClick={handleBack}
               className="ml-auto flex items-center gap-1.5 text-xs text-white font-medium bg-[hsl(190_62%_35%)] hover:bg-[hsl(190_62%_28%)] transition-colors px-3 py-1.5 rounded"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
-              New Analysis
+              Back
             </button>
           )}
         </div>
