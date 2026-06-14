@@ -9,6 +9,16 @@ import { Activity, ChevronLeft, Play, Pause, Upload, Camera, Scan, FileBarChart2
 
 const SAFE_THRESHOLDS = { kneeValgus: 10, hipAnkle: 15, spine: 10 };
 
+function calcCanvasDims(vw: number, vh: number) {
+  const isMobile = window.innerWidth < 640;
+  const maxH = Math.max(180, Math.min(480, window.innerHeight - 225));
+  const maxW = isMobile
+    ? Math.max(220, window.innerWidth - 32)
+    : Math.max(260, Math.min(520, Math.round(window.innerWidth * 0.37)));
+  const scale = Math.min(1, maxW / vw, maxH / vh);
+  return { width: Math.round(vw * scale), height: Math.round(vh * scale) };
+}
+
 type Tab = "overlay" | "report";
 type InputMode = null | "upload" | "live";
 
@@ -60,12 +70,7 @@ export function Analyzer() {
     setScrubTime(0);
     setStatus({ stage: "idle" });
     videoEl.onloadeddata = () => {
-      const vw = videoEl.videoWidth || 640;
-      const vh = videoEl.videoHeight || 360;
-      const maxH = Math.max(220, Math.min(480, window.innerHeight - 225));
-      const maxW = Math.max(260, Math.min(520, Math.round(window.innerWidth * 0.37)));
-      const scale = Math.min(1, maxW / vw, maxH / vh);
-      setCanvasDims({ width: Math.round(vw * scale), height: Math.round(vh * scale) });
+      setCanvasDims(calcCanvasDims(videoEl.videoWidth || 640, videoEl.videoHeight || 360));
     };
   }, []);
 
@@ -92,12 +97,7 @@ export function Analyzer() {
   useEffect(() => {
     if (activeTab !== "overlay" || !videoElRef.current) return;
     const videoEl = videoElRef.current;
-    const vw = videoEl.videoWidth || 640;
-    const vh = videoEl.videoHeight || 360;
-    const maxH = Math.max(220, Math.min(480, window.innerHeight - 225));
-    const maxW = Math.max(260, Math.min(520, Math.round(window.innerWidth * 0.37)));
-    const scale = Math.min(1, maxW / vw, maxH / vh);
-    setCanvasDims({ width: Math.round(vw * scale), height: Math.round(vh * scale) });
+    setCanvasDims(calcCanvasDims(videoEl.videoWidth || 640, videoEl.videoHeight || 360));
   }, [activeTab]);
 
   useEffect(() => {
@@ -127,10 +127,7 @@ export function Analyzer() {
     setReport(r);
     setStatus({ stage: "done", report: r });
     setActiveTab("overlay");
-    const maxH = Math.max(220, Math.min(480, window.innerHeight - 225));
-    const maxW = Math.max(260, Math.min(520, Math.round(window.innerWidth * 0.37)));
-    const scale = Math.min(1, maxW / vw, maxH / vh);
-    setCanvasDims({ width: Math.round(vw * scale), height: Math.round(vh * scale) });
+    setCanvasDims(calcCanvasDims(vw, vh));
 
     if (videoUrl) {
       const vid = document.createElement("video");
@@ -173,7 +170,7 @@ export function Analyzer() {
         </div>
       </header>
 
-      <main className="flex-1 max-w-7xl mx-auto w-full px-6 py-10">
+      <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 sm:py-10">
 
         {/* Mode selection */}
         {inputMode === null && !isDone && (
@@ -371,8 +368,8 @@ export function Analyzer() {
             {activeTab === "overlay" && (
               <div className="flex flex-col lg:flex-row gap-4 items-start">
                 {/* Left: video canvas + scrub controls */}
-                <div className="shrink-0 flex flex-col gap-3" ref={canvasContainerRef}>
-                  <div className="rounded-xl overflow-hidden border border-border w-fit">
+                <div className="w-full lg:w-auto lg:shrink-0 flex flex-col gap-3" ref={canvasContainerRef}>
+                  <div className="rounded-xl overflow-hidden border border-border w-full lg:w-fit">
                     <SkeletonCanvas
                       frame={currentFrame ?? report.frames[0] ?? null}
                       videoEl={videoElRef.current}
@@ -396,8 +393,7 @@ export function Analyzer() {
                       step={0.05}
                       value={scrubTime}
                       onChange={(e) => { setIsPlaying(false); handleScrub(parseFloat(e.target.value)); }}
-                      className="flex-1 accent-primary"
-                      style={{ width: canvasDims.width - 80 }}
+                      className="flex-1 min-w-0 accent-primary"
                     />
                     <span className="font-mono text-xs text-muted-foreground w-12 text-right">{scrubTime.toFixed(2)}s</span>
                   </div>
@@ -422,7 +418,7 @@ export function Analyzer() {
                           <button
                             key={m.key}
                             onClick={() => setSelectedMetric(prev => prev === m.key ? null : m.key)}
-                            className={`rounded-xl border flex flex-col items-center justify-between p-5 text-center h-full transition-all cursor-pointer ${
+                            className={`rounded-xl border flex flex-col items-center justify-between p-3 sm:p-5 text-center h-full transition-all cursor-pointer ${
                               isSelected
                                 ? "ring-2 ring-[hsl(190_62%_35%)] ring-offset-1 border-[hsl(190_62%_35%)] bg-[hsl(190_62%_35%)]/10"
                                 : isDanger ? "bg-red-500/8 border-red-500/20 hover:bg-red-500/12"
@@ -430,18 +426,18 @@ export function Analyzer() {
                                 : "bg-emerald-500/8 border-emerald-500/20 hover:bg-emerald-500/12"
                             }`}
                           >
-                            <div className="flex flex-col gap-1">
-                              <p className="text-base font-semibold text-foreground leading-tight">{m.label}</p>
-                              <p className="text-xs text-muted-foreground leading-snug">{m.desc}</p>
+                            <div className="flex flex-col gap-0.5 sm:gap-1">
+                              <p className="text-sm sm:text-base font-semibold text-foreground leading-tight">{m.label}</p>
+                              <p className="text-xs text-muted-foreground leading-snug hidden sm:block">{m.desc}</p>
                             </div>
-                            <p className={`font-mono font-bold text-4xl tabular-nums ${
+                            <p className={`font-mono font-bold text-3xl sm:text-4xl tabular-nums ${
                               isDanger ? "text-red-400" : isOver ? "text-amber-400" : "text-emerald-400"
                             }`}>{m.val}°</p>
                             <div className="flex flex-col gap-0.5">
                               <p className="text-xs text-muted-foreground">{m.safe}</p>
                               {isOver
-                                ? <p className={`text-xs font-medium ${isDanger ? "text-red-400" : "text-amber-400"}`}>+{overBy}° over limit</p>
-                                : <p className="text-xs font-medium text-emerald-500">Within safe range</p>
+                                ? <p className={`text-xs font-medium ${isDanger ? "text-red-400" : "text-amber-400"}`}>+{overBy}° over</p>
+                                : <p className="text-xs font-medium text-emerald-500">Safe ✓</p>
                               }
                             </div>
                           </button>

@@ -91,7 +91,7 @@ function MetricCard({ metric, onSeekTo }: { metric: MetricSummary; onSeekTo?: (t
 
       <MetricBar metric={metric} />
 
-      <div className="mt-3 flex items-end justify-between">
+      <div className="mt-3 flex flex-wrap items-end justify-between gap-2">
         <div className="space-y-0.5">
           <div className="flex items-baseline gap-1.5">
             <span
@@ -237,9 +237,9 @@ export function ReportCard({ report, onSeekTo }: ReportCardProps) {
 
   return (
     <div className="w-full max-w-4xl mx-auto" ref={reportRef}>
-      <div className="mb-8 flex items-start justify-between gap-4">
+      <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-3xl font-normal text-foreground font-serif">Biomechanical Risk Report</h2>
+          <h2 className="text-2xl sm:text-3xl font-normal text-foreground font-serif">Biomechanical Risk Report</h2>
           <p className="text-sm text-muted-foreground mt-1">
             {report.framesAnalyzed} frames &nbsp;·&nbsp; {report.durationSeconds}s duration
           </p>

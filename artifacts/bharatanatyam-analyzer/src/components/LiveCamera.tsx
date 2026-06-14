@@ -298,7 +298,7 @@ export function LiveCamera({ onReport, onError }: LiveCameraProps) {
       </div>
 
       {METRICS && (
-        <div className="grid grid-cols-4 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {METRICS.map((m) => (
             <div
               key={m.label}
