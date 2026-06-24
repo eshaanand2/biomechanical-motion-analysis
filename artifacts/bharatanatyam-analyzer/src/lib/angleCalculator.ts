@@ -21,6 +21,24 @@ function angleAtJoint(a: Point2D, b: Point2D, c: Point2D): number {
   return angleBetweenVectors(ba, bc);
 }
 
+// True valgus: how much the knee deviates medially from the hip-ankle line
+function kneeValgusAngle(hip: Point2D, knee: Point2D, ankle: Point2D): number {
+  // Vector from hip to ankle (the "ideal" leg axis)
+  const hipToAnkle: Point2D = { x: ankle.x - hip.x, y: ankle.y - hip.y };
+  // Vector from hip to knee
+  const hipToKnee: Point2D = { x: knee.x - hip.x, y: knee.y - hip.y };
+  // Project knee onto hip-ankle line
+  const t = (hipToKnee.x * hipToAnkle.x + hipToKnee.y * hipToAnkle.y) /
+            (hipToAnkle.x ** 2 + hipToAnkle.y ** 2);
+  const projected: Point2D = { x: hip.x + t * hipToAnkle.x, y: hip.y + t * hipToAnkle.y };
+  // Lateral deviation of knee from that line
+  const deviation = Math.sqrt((knee.x - projected.x) ** 2 + (knee.y - projected.y) ** 2);
+  // Convert to angle using hip-to-ankle length as hypotenuse
+  const legLength = Math.sqrt(hipToAnkle.x ** 2 + hipToAnkle.y ** 2);
+  if (legLength < 1e-6) return 0;
+  return (Math.atan2(deviation, legLength * t) * 180) / Math.PI;
+}
+
 function deviationFromVertical(top: Point2D, bottom: Point2D): number {
   const dx = top.x - bottom.x;
   const dy = bottom.y - top.y;
@@ -49,17 +67,27 @@ export function computeJointAngles(landmarks: Landmark[]): JointAngles {
   const leftShoulder = L[idx.LEFT_SHOULDER];
   const rightShoulder = L[idx.RIGHT_SHOULDER];
 
-  let leftKneeValgus = 0;
-  if (isVisible(leftHip) && isVisible(leftKnee) && isVisible(leftAnkle)) {
-    const rawAngle = angleAtJoint(leftHip, leftKnee, leftAnkle);
-    leftKneeValgus = Math.max(0, 180 - rawAngle);
-  }
+  // let leftKneeValgus = 0;
+  // if (isVisible(leftHip) && isVisible(leftKnee) && isVisible(leftAnkle)) {
+  //   const rawAngle = angleAtJoint(leftHip, leftKnee, leftAnkle);
+  //   leftKneeValgus = Math.max(0, 180 - rawAngle);
+  // }
 
-  let rightKneeValgus = 0;
-  if (isVisible(rightHip) && isVisible(rightKnee) && isVisible(rightAnkle)) {
-    const rawAngle = angleAtJoint(rightHip, rightKnee, rightAnkle);
-    rightKneeValgus = Math.max(0, 180 - rawAngle);
-  }
+  // let rightKneeValgus = 0;
+  // if (isVisible(rightHip) && isVisible(rightKnee) && isVisible(rightAnkle)) {
+  //   const rawAngle = angleAtJoint(rightHip, rightKnee, rightAnkle);
+  //   rightKneeValgus = Math.max(0, 180 - rawAngle);
+  // }
+
+  let leftKneeValgus = 0;
+if (isVisible(leftHip) && isVisible(leftKnee) && isVisible(leftAnkle)) {
+  leftKneeValgus = kneeValgusAngle(leftHip, leftKnee, leftAnkle);
+}
+
+let rightKneeValgus = 0;
+if (isVisible(rightHip) && isVisible(rightKnee) && isVisible(rightAnkle)) {
+  rightKneeValgus = kneeValgusAngle(rightHip, rightKnee, rightAnkle);
+}
 
   let hipToAnkleDeviation = 0;
   if (isVisible(leftHip) && isVisible(rightHip) && isVisible(leftAnkle) && isVisible(rightAnkle)) {
